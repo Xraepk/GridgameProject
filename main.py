@@ -5,14 +5,36 @@ pygame.init()
 # Size Customization
 #x_squares = int(input("Enter Integer value for the X axis: "))
 #y_squares = int(input("Enter Integer value for the Y axis: "))
-x_squares = 10
-y_squares = 10
+x_squares = 20
+y_squares = 20
+SQUARE_SET_X = x_squares
+SQUARE_SET_Y = y_squares
+
+screen_slot_list = []
+
+x_slot = 1
+y_slot = 1
+
+for x in range(SQUARE_SET_X):
+    y_slot = 1
+    for y in range(SQUARE_SET_Y):
+        screen_slot_list.append((x_slot, y_slot))
+        y_slot += 50
+    x_slot += 50
 
 # Screen Variables
-SCREEN_WIDTH = x_squares * 50
-SCREEN_HEIGHT = y_squares * 50 + 50
+screen_width = x_squares * 50
+screen_height = y_squares * 50
 screen_color = "black"
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+screen = pygame.display.set_mode((screen_width, screen_height))
+
+# Generate Variables
+left_generations = 0
+right_generations = 0
+up_generations = 0
+down_generations = 0
+grid_location_x = 0
+grid_location_y = 0
 
 # Button Control Variables
 button_list = []
@@ -33,6 +55,19 @@ for x_square in range(x_squares):
         color_list.append(DEFAULT_BUTTON_COLOR)
         y_coord += 50
     x_coord += 50
+
+def make_buttons():
+    global screen_slot_list
+    global button_list
+    for slot in screen_slot_list:
+        slot_exists = False
+        for b in button_list:
+            if (b.x, b.y) == slot:
+                slot_exists = True
+        if not slot_exists:
+            button_list.append(pygame.Rect(slot[0], slot[1], 48, 48))
+            print(slot)
+            color_list.append(DEFAULT_BUTTON_COLOR)
 
 while True:
     for event in pygame.event.get():
@@ -57,6 +92,24 @@ while True:
                     color_list[selection_index] = "red"
                 elif event.key == pygame.K_3:
                     color_list[selection_index] = "green"
+            if event.key == pygame.K_UP:
+                for i, button in enumerate(button_list):
+                    button_list[i] = pygame.Rect(button.x, button.y + 50, button.width, button.height)
+                make_buttons()
+            elif event.key == pygame.K_DOWN:
+                for i, button in enumerate(button_list):
+                    button_list[i] = pygame.Rect(button.x, button.y - 50, button.width, button.height)
+                make_buttons()
+            elif event.key == pygame.K_RIGHT:
+                for i, button in enumerate(button_list):
+                    button_list[i] = pygame.Rect(button.x - 50, button.y, button.width, button.height)
+                make_buttons()
+            elif event.key == pygame.K_LEFT:
+                for i, button in enumerate(button_list):
+                    button_list[i] = pygame.Rect(button.x + 50, button.y, button.width, button.height)
+                make_buttons()
+
+
 
     clock = pygame.time.Clock()
     fps = 60
